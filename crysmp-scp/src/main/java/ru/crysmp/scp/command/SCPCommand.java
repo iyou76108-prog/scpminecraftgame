@@ -42,6 +42,13 @@ public final class SCPCommand implements CommandExecutor, TabCompleter {
         }
         switch (sub) {
             case "start" -> sender.sendMessage(plugin.rounds().startRound() ? "§aОбратный отсчёт запущен." : "§cНельзя начать: проверьте фазу и минимум игроков.");
+            case "test" -> {
+                if (!(sender instanceof Player player)) { playerOnly(sender); break; }
+                String id = args.length >= 2 ? args[1] : "173";
+                sender.sendMessage(plugin.rounds().startTestRound(player, id)
+                        ? "§aТестовый раунд запущен: SCP-" + id
+                        : "§cНе удалось запустить тест. Проверьте SCP ID и убедитесь, что сейчас нет активного раунда.");
+            }
             case "stop" -> {
                 if (plugin.rounds().phase() != ru.crysmp.scp.game.RoundPhase.WAITING
                         && plugin.rounds().phase() != ru.crysmp.scp.game.RoundPhase.ENDING) {
@@ -217,6 +224,7 @@ public final class SCPCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage("§e/scp info §7— информация о режиме");
         sender.sendMessage("§e/scp stats [player] §7— статистика");
         sender.sendMessage("§e/scp start|stop §7— управление раундом §8(админ)");
+        sender.sendMessage("§e/scp test [scp-id] §7— одиночный тестовый раунд §8(админ, по умолчанию 173)");
         sender.sendMessage("§e/scp reload §7— перезагрузить конфиги §8(админ)");
         sender.sendMessage("§e/scp setlobby §7— точка лобби §8(админ)");
         sender.sendMessage("§e/scp setspawn <defenders|predators|pocket> §8(админ)");
@@ -232,7 +240,8 @@ public final class SCPCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        if (args.length == 1) return filter(List.of("help", "info", "start", "stop", "reload", "setlobby", "setspawn", "setzone", "roulette", "event", "give", "faction", "tpzone", "reset", "stats", "admin"), args[0]);
+        if (args.length == 1) return filter(List.of("help", "info", "start", "test", "stop", "reload", "setlobby", "setspawn", "setzone", "roulette", "event", "give", "faction", "tpzone", "reset", "stats", "admin"), args[0]);
+        if (args.length == 2 && args[0].equalsIgnoreCase("test")) return filter(plugin.scps().all().stream().map(SCPType::id).collect(Collectors.toList()), args[1]);
         if (args.length == 2 && args[0].equalsIgnoreCase("setspawn")) return filter(List.of("defenders", "predators", "pocket", "lobby"), args[1]);
         if (args.length == 2 && args[0].equalsIgnoreCase("setzone")) return filter(List.of("interior", "outside", "lower", "reactor", "laboratory", "flood"), args[1]);
         if (args.length == 3 && args[0].equalsIgnoreCase("setzone")) return filter(List.of("pos1", "pos2", "save"), args[2]);
