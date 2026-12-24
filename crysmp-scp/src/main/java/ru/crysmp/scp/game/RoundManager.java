@@ -576,7 +576,7 @@ public final class RoundManager {
     }
 
     public void checkWinner() {
-        if (phase != RoundPhase.ACTIVE) return;
+        if (phase != RoundPhase.ACTIVE || testMode) return;
         boolean defendersAlive = false;
         boolean predatorsAlive = false;
         long now = System.currentTimeMillis();
