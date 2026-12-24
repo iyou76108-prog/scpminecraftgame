@@ -14,6 +14,7 @@ public final class HudManager {
     private final SCPBreachPlugin plugin;
     private final BossBar bar = Bukkit.createBossBar("SCP: BREACH PROTOCOL", BarColor.RED, BarStyle.SOLID);
     private long totalSeconds;
+    private long tickCounter;
 
     public HudManager(SCPBreachPlugin plugin) {
         this.plugin = plugin;
@@ -29,18 +30,25 @@ public final class HudManager {
     }
 
     public void tick() {
+        tickCounter++;
+        if (tickCounter % 10 != 0) return;
         RoundPhase phase = plugin.rounds().phase();
         if (phase == RoundPhase.ACTIVE) {
             long remaining = plugin.rounds().secondsRemaining();
             bar.setProgress(Math.max(0.0, Math.min(1.0, remaining / (double) totalSeconds)));
             bar.setTitle("§cBREACH §8| §f" + format(remaining) + " §8| §7" + plugin.incidents().displayName());
             for (Player player : plugin.getServer().getOnlinePlayers()) {
+                if (!bar.getPlayers().contains(player)) bar.addPlayer(player);
                 PlayerSession session = plugin.rounds().session(player.getUniqueId());
                 if (session == null || !session.alive()) continue;
                 String faction = session.faction() == ru.crysmp.scp.game.Faction.DEFENDERS ? "§bЗАЩИТНИКИ" : "§cХИЩНИКИ";
                 String ability = session.scp() == null ? session.role().displayName() : "SCP-" + session.scp().id() + " " + session.scp().name();
                 String state = session.scp() != null && session.scp().isClef001() ? " §6[Dr Clef's Proposal]" : "";
-                player.sendActionBar(Component.text(faction + " §8| §f" + ability + state + " §8| §dЭнергия " +
+                String abilityId = session.scp() != null ? session.scp().abilityId() : session.role().abilityId();
+                long nextUse = session.cooldowns().getOrDefault(abilityId, 0L);
+                long remainingCooldown = Math.max(0L, (nextUse - System.currentTimeMillis() + 999L) / 1000L);
+                String cooldown = remainingCooldown > 0 ? " §8| §eКД " + remainingCooldown + "с" : " §8| §aГотово";
+                player.sendActionBar(Component.text(faction + " §8| §f" + ability + state + cooldown + " §8| §dЭнергия " +
                         Math.round(session.energy()) + "/" + Math.round(session.maxEnergy()) + " §8| §c❤ " +
                         Math.round(player.getHealth()) + "/" + Math.round(player.getMaxHealth())));
             }
