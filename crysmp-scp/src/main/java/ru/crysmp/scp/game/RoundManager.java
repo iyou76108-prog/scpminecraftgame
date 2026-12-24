@@ -373,6 +373,10 @@ public final class RoundManager {
         player.sendMessage("§cВы выведены из раунда. После завершения раунда состояние будет восстановлено.");
         if (session.pending0492()) {
             Bukkit.getScheduler().runTaskLater(plugin, this::checkWinner, 60L);
+        } else if (session.scp() == SCPType.SCP_076_2) {
+            session.pending076(true);
+            long delay = plugin.getConfig().getLong("scp.076.return-delay-seconds", 8L);
+            Bukkit.getScheduler().runTaskLater(plugin, this::checkWinner, Math.max(1L, delay * 20L + 40L));
         } else {
             Bukkit.getScheduler().runTask(plugin, this::checkWinner);
         }
@@ -388,9 +392,37 @@ public final class RoundManager {
             Bukkit.getScheduler().runTaskLater(plugin, () -> convertTo0492(player, session), 1L);
             return;
         }
+        if (session.pending076()) {
+            Location predatorSpawn = plugin.zones().spawn("predators");
+            if (predatorSpawn != null) event.setRespawnLocation(predatorSpawn);
+            Bukkit.getScheduler().runTask(plugin, () -> player.setGameMode(GameMode.SPECTATOR));
+            long delay = plugin.getConfig().getLong("scp.076.return-delay-seconds", 8L);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> return076(player, session), Math.max(1L, delay * 20L));
+            return;
+        }
         Location lobby = plugin.zones().spawn("lobby");
         if (lobby != null) event.setRespawnLocation(lobby);
         Bukkit.getScheduler().runTask(plugin, () -> player.setGameMode(GameMode.SPECTATOR));
+    }
+
+    private void return076(Player player, PlayerSession session) {
+        if (!player.isOnline() || !isActive() || sessions.get(player.getUniqueId()) != session || !session.pending076()) return;
+        session.pending076(false);
+        session.alive(true);
+        session.cooldowns().clear();
+        session.energy(SCPType.SCP_076_2.maxEnergy());
+        if (player.getAttribute(Attribute.MAX_HEALTH) != null) {
+            player.getAttribute(Attribute.MAX_HEALTH).setBaseValue(SCPType.SCP_076_2.maxHealth());
+        }
+        player.setGameMode(GameMode.ADVENTURE);
+        player.setHealth(SCPType.SCP_076_2.maxHealth());
+        player.setFoodLevel(20);
+        player.setWalkSpeed(SCPType.SCP_076_2.walkSpeed());
+        plugin.abilities().grantLoadout(player, session);
+        plugin.avatars().show(player, SCPType.SCP_076_2);
+        player.sendTitle("§4SCP-076-2 ВОЗВРАЩЁН", "§fSCP-076-1 восстановил Able", 5, 50, 15);
+        player.sendMessage("§cВы вернулись из SCP-076-1. Это всё ещё ваш Player UUID.");
+        checkWinner();
     }
 
     public void mark0492(Player player) {
@@ -443,6 +475,14 @@ public final class RoundManager {
             Location predatorSpawn = plugin.zones().spawn("predators");
             if (predatorSpawn != null) player.teleport(predatorSpawn);
             Bukkit.getScheduler().runTaskLater(plugin, () -> convertTo0492(player, session), 1L);
+            return;
+        }
+        if (session.pending076() && !session.alive() && isActive()) {
+            Location predatorSpawn = plugin.zones().spawn("predators");
+            if (predatorSpawn != null) player.teleport(predatorSpawn);
+            player.setGameMode(GameMode.SPECTATOR);
+            long delay = plugin.getConfig().getLong("scp.076.return-delay-seconds", 8L);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> return076(player, session), Math.max(1L, delay * 20L));
             return;
         }
         if (phase == RoundPhase.WAITING || phase == RoundPhase.ENDING || !session.alive()) {
