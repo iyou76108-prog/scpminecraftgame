@@ -13,7 +13,8 @@ public final class MaskWhisper extends AbstractAbility {
     @Override public boolean execute(AbilityContext context) {
         Player player = context.player();
         int affected = 0;
-        for (org.bukkit.entity.Entity entity : player.getNearbyEntities(9, 5, 9)) {
+        double radius = context.range(9.0);
+        for (org.bukkit.entity.Entity entity : player.getNearbyEntities(radius, 5, radius)) {
             if (!(entity instanceof Player target) || !context.isEnemy(target)) continue;
             target.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 90, 0, false, false, false));
             target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 120, 1, false, false, false));

@@ -21,7 +21,8 @@ public final class JoyWave extends AbstractAbility {
     @Override public boolean execute(AbilityContext context) {
         Player player = context.player();
         int healed = 0;
-        for (org.bukkit.entity.Entity entity : player.getNearbyEntities(8, 5, 8)) {
+        double radius = context.range(8.0);
+        for (org.bukkit.entity.Entity entity : player.getNearbyEntities(radius, 5, radius)) {
             if (!(entity instanceof Player ally)) continue;
             if (!context.plugin().rounds().isAlly(player, ally)) continue;
             ally.setHealth(Math.min(ally.getMaxHealth(), ally.getHealth() + 6.0));

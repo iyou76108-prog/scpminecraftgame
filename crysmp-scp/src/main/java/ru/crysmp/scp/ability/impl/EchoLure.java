@@ -14,7 +14,7 @@ public final class EchoLure extends AbstractAbility {
 
     @Override public boolean execute(AbilityContext context) {
         Player player = context.player();
-        Location lure = player.getLocation().add(player.getLocation().getDirection().normalize().multiply(7));
+        Location lure = player.getLocation().add(player.getLocation().getDirection().normalize().multiply(context.range(7.0)));
         lure.getWorld().playSound(lure, Sound.ENTITY_PLAYER_HURT, 1.8f, 0.85f);
         lure.getWorld().playSound(lure, Sound.BLOCK_NOTE_BLOCK_BELL, 1.4f, 0.65f);
         lure.getWorld().spawnParticle(Particle.SCULK_SOUL, lure.add(0, 1, 0), 12, 0.4, 0.5, 0.4, 0.02);

@@ -48,7 +48,8 @@ public final class FoundationAbility extends AbstractAbility {
     private boolean medic(AbilityContext context) {
         Player player = context.player();
         int count = 0;
-        for (org.bukkit.entity.Entity entity : player.getNearbyEntities(7, 4, 7)) {
+        double radius = context.range(7.0);
+        for (org.bukkit.entity.Entity entity : player.getNearbyEntities(radius, 4, radius)) {
             if (!(entity instanceof Player ally) || !context.plugin().rounds().isAlly(player, ally)) continue;
             ally.setHealth(Math.min(ally.getMaxHealth(), ally.getHealth() + 7));
             ally.removePotionEffect(PotionEffectType.POISON);
@@ -73,7 +74,7 @@ public final class FoundationAbility extends AbstractAbility {
     private boolean rally(AbilityContext context) {
         Player player = context.player();
         for (Player ally : player.getWorld().getPlayers()) {
-            if (!context.plugin().rounds().isAlly(player, ally) || ally.getLocation().distanceSquared(player.getLocation()) > 18 * 18) continue;
+            if (!context.plugin().rounds().isAlly(player, ally) || ally.getLocation().distanceSquared(player.getLocation()) > context.range(18.0) * context.range(18.0)) continue;
             ally.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 180, 0, false, false, false));
             ally.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 100, 0, false, false, false));
             ally.sendMessage("§bПриказ МОГ: удерживать позицию!");
@@ -86,7 +87,7 @@ public final class FoundationAbility extends AbstractAbility {
         Player player = context.player();
         int found = 0;
         for (Player target : player.getWorld().getPlayers()) {
-            if (!context.isEnemy(target) || target.getLocation().distanceSquared(player.getLocation()) > 30 * 30) continue;
+            if (!context.isEnemy(target) || target.getLocation().distanceSquared(player.getLocation()) > context.range(30.0) * context.range(30.0)) continue;
             target.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 100, 0, false, false, false));
             found++;
         }

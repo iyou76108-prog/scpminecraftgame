@@ -14,7 +14,8 @@ public final class GateEdict extends AbstractAbility {
     @Override public boolean execute(AbilityContext context) {
         Player player = context.player();
         int affected = 0;
-        for (org.bukkit.entity.Entity entity : player.getNearbyEntities(13, 8, 13)) {
+        double radius = context.range(13.0);
+        for (org.bukkit.entity.Entity entity : player.getNearbyEntities(radius, 8, radius)) {
             if (!(entity instanceof Player target) || !context.isEnemy(target)) continue;
             target.damage(10.0, player);
             target.setFireTicks(Math.max(target.getFireTicks(), 100));

@@ -14,8 +14,9 @@ public final class ScoutPulse extends AbstractAbility {
     @Override public boolean execute(AbilityContext context) {
         Player player = context.player();
         int found = 0;
+        double radius = context.range(24.0);
         for (Player target : player.getWorld().getPlayers()) {
-            if (!context.isEnemy(target) || target.getLocation().distanceSquared(player.getLocation()) > 24 * 24) continue;
+            if (!context.isEnemy(target) || target.getLocation().distanceSquared(player.getLocation()) > radius * radius) continue;
             target.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 100, 0, false, false, false));
             found++;
         }

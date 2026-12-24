@@ -15,7 +15,8 @@ public final class AdaptiveRoar extends AbstractAbility {
         Player player = context.player();
         player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 160, 2, false, false, false));
         player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 160, 1, false, false, false));
-        for (org.bukkit.entity.Entity entity : player.getNearbyEntities(8, 5, 8)) {
+        double radius = context.range(8.0);
+        for (org.bukkit.entity.Entity entity : player.getNearbyEntities(radius, 5, radius)) {
             if (!(entity instanceof Player target) || !context.isEnemy(target)) continue;
             target.damage(6.0, player);
             Vector push = target.getLocation().toVector().subtract(player.getLocation().toVector()).normalize().multiply(1.4);
