@@ -492,13 +492,4 @@ public final class RoundManager {
         plugin.hud().end();
         phase = RoundPhase.WAITING;
     }
-
-        }
-                sessions.clear();
-                plugin.incidents().stop();
-                plugin.hud().end();
-                phase = RoundPhase.WAITING;
-            }
-        }
-    }
 }
