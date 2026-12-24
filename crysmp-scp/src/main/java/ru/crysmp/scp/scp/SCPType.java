@@ -11,6 +11,8 @@ public enum SCPType {
             "Коррозия, прохождение сквозь препятствия и карманное измерение представлены игровыми эффектами."),
     SCP_049("049", "Чумной доктор", "Euclid", "Rare", 92, 0.25f, 100, 14, 1, "pestilent_touch", Faction.PREDATORS, 49,
             "Диагностика и смертельное прикосновение адаптированы к PvP без автоматических NPC."),
+    SCP_049_2("049-2", "Зомби чумы", "Euclid", "Common", 52, 0.30f, 75, 0, 12, "0492_hunt", Faction.PREDATORS, 492,
+            "Созданный SCP-049 реальный игрок под управлением клиента; заражение и возрождение являются игровой адаптацией."),
     SCP_939("939", "Многоголосые", "Keter", "Epic", 96, 0.31f, 100, 12, 1, "echo_lure", Faction.PREDATORS, 939,
             "Охота по звуку и голосовые приманки реализованы звуковыми событиями, без доступа к приватному голосовому чату."),
     SCP_682("682", "Трудноуничтожимая рептилия", "Keter", "Mythic", 220, 0.27f, 140, 8, 1, "adaptive_roar", Faction.PREDATORS, 682,
@@ -74,6 +76,7 @@ public enum SCPType {
     public int modelId() { return modelId; }
     public String summary() { return summary; }
     public boolean isClef001() { return this == SCP_001_CLEF; }
+    public String proposalId() { return isClef001() ? "dr-clef" : null; }
 
     public static SCPType byId(String id) {
         if (id == null) return null;
