@@ -1,0 +1,16 @@
+incidents:
+  acid-rain: {enabled: true, weight: 10, duration: 150}
+  flooding: {enabled: true, weight: 6, duration: 180}
+  blackout: {enabled: true, weight: 10, duration: 120}
+  containment-breach: {enabled: true, weight: 9, duration: 150}
+  biohazard: {enabled: true, weight: 8, duration: 150}
+  toxic-fog: {enabled: true, weight: 8, duration: 150}
+  ventilation-failure: {enabled: true, weight: 7, duration: 150}
+  lockdown: {enabled: true, weight: 7, duration: 120}
+  reactor-failure: {enabled: true, weight: 5, duration: 120}
+  containment-cascade: {enabled: true, weight: 5, duration: 180}
+  quarantine: {enabled: true, weight: 8, duration: 150}
+  lab-accident: {enabled: true, weight: 7, duration: 120}
+  decompression: {enabled: true, weight: 5, duration: 90}
+  evacuation: {enabled: true, weight: 8, duration: 180}
+  emergency-protocol: {enabled: true, weight: 3, duration: 180}

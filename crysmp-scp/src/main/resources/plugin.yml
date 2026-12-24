@@ -1,0 +1,21 @@
+name: SCP-Breach-Protocol
+version: 1.0.0
+main: ru.crysmp.scp.SCPBreachPlugin
+api-version: '1.21.11'
+author: CrySMP
+description: Player-driven SCP faction and breach round system.
+softdepend: [ModelEngine]
+commands:
+  scp:
+    description: SCP Breach Protocol commands.
+    usage: /scp help
+permissions:
+  scp.play:
+    description: Participate in SCP rounds.
+    default: true
+  scp.ability:
+    description: Use SCP and Foundation abilities.
+    default: true
+  scp.admin:
+    description: Manage SCP rounds, roles, zones, and incidents.
+    default: op

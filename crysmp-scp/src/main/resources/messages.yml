@@ -1,0 +1,6 @@
+prefix: "&8[&cSCP&8] "
+round-start: "&cПротокол BREACH активирован. Вы получили роль: &f{role}"
+round-end: "&eРаунд завершён. Победители: &f{winner}"
+defenders: "&bЗАЩИТНИКИ"
+predators: "&cХИЩНИКИ"
+roulette-title: "&cРАСПРЕДЕЛЕНИЕ АНОМАЛИИ"

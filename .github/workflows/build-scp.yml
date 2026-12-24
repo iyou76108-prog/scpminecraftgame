@@ -1,0 +1,42 @@
+name: Build SCP Breach Protocol
+
+on:
+  push:
+    paths:
+      - 'crysmp-scp/**'
+      - '.github/workflows/build-scp.yml'
+  pull_request:
+    paths:
+      - 'crysmp-scp/**'
+      - '.github/workflows/build-scp.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build and test
+        run: mvn -B -f crysmp-scp/pom.xml clean verify
+      - name: Package resource pack
+        run: |
+          cd crysmp-scp/resourcepack
+          zip -qr ../SCP-Breach-Protocol-1.21.11.zip .
+      - name: Upload plugin and resource pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: SCP-Breach-Protocol-1.0.0
+          path: |
+            crysmp-scp/target/SCP-Breach-Protocol-1.0.0.jar
+            crysmp-scp/SCP-Breach-Protocol-1.21.11.zip
+          if-no-files-found: error

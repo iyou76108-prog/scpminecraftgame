@@ -1,0 +1,48 @@
+game:
+  min-players: 2
+  countdown-seconds: 10
+  roulette-seconds: 7
+  round-seconds: 900
+  disconnect-grace-seconds: 30
+  predator-fraction: 0.25
+  support-scp-chance: 0.08
+  energy:
+    max: 100.0
+    regeneration-per-second: 4.0
+  spawns:
+    lobby: null
+    defenders: null
+    predators: null
+    pocket: null
+abilities:
+  stone_lunge: {cooldown-seconds: 12, energy: 20}
+  shy_pursuit: {cooldown-seconds: 18, energy: 25}
+  pocket_rift: {cooldown-seconds: 24, energy: 30}
+  pestilent_touch: {cooldown-seconds: 8, energy: 12}
+  echo_lure: {cooldown-seconds: 15, energy: 18}
+  adaptive_roar: {cooldown-seconds: 22, energy: 28}
+  blade_storm: {cooldown-seconds: 10, energy: 16}
+  mask_whisper: {cooldown-seconds: 20, energy: 22}
+  joy_wave: {cooldown-seconds: 16, energy: 20}
+  scout_pulse: {cooldown-seconds: 18, energy: 18}
+  reality_step: {cooldown-seconds: 30, energy: 35}
+  gate_edict: {cooldown-seconds: 45, energy: 50}
+  foundation_guard: {cooldown-seconds: 8, energy: 12}
+  foundation_medic: {cooldown-seconds: 18, energy: 20}
+  foundation_engineer: {cooldown-seconds: 20, energy: 15}
+  foundation_rally: {cooldown-seconds: 25, energy: 22}
+  foundation_scan: {cooldown-seconds: 22, energy: 18}
+  foundation_contain: {cooldown-seconds: 18, energy: 18}
+incidents:
+  warning-seconds: 8
+  default-duration-seconds: 150
+  flood:
+    max-blocks: 384
+    blocks-per-step: 24
+zones:
+  interior: {}
+  outside: {}
+  lower: {}
+  reactor: {}
+  laboratory: {}
+  flood: {}

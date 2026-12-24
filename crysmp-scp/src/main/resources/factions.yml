@@ -1,0 +1,11 @@
+defenders:
+  roles:
+    guard: {display: "Охранник", ability: foundation_guard}
+    mog: {display: "Боец МОГ", ability: foundation_rally}
+    scientist: {display: "Учёный", ability: foundation_scan}
+    medic: {display: "Медик", ability: foundation_medic}
+    engineer: {display: "Инженер", ability: foundation_engineer}
+    commander: {display: "Командир МОГ", ability: foundation_rally}
+    containment: {display: "Специалист по содержанию", ability: foundation_contain}
+predators:
+  display: "Хищники"

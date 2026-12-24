@@ -1,0 +1,14 @@
+# Values here control roulette availability and frequency. Canon facts are documented in ATTRIBUTION.md.
+scps:
+  "173": {enabled: true, weight: 14, max-per-round: 1}
+  "096": {enabled: true, weight: 12, max-per-round: 1}
+  "106": {enabled: true, weight: 10, max-per-round: 1}
+  "049": {enabled: true, weight: 13, max-per-round: 1}
+  "939": {enabled: true, weight: 13, max-per-round: 1}
+  "682": {enabled: true, weight: 5, max-per-round: 1}
+  "076-2": {enabled: true, weight: 9, max-per-round: 1}
+  "035": {enabled: true, weight: 8, max-per-round: 1}
+  "999": {enabled: true, weight: 5, max-per-round: 1}
+  "131": {enabled: true, weight: 6, max-per-round: 2}
+  "343": {enabled: true, weight: 1, max-per-round: 1}
+  "001-clef": {enabled: true, weight: 0.2, max-per-round: 1, scenario-only: true, proposal-id: dr-clef}
