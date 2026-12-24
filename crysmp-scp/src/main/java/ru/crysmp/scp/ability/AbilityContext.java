@@ -8,8 +8,12 @@ import ru.crysmp.scp.game.PlayerSession;
 import java.util.Comparator;
 import java.util.Optional;
 
-public record AbilityContext(SCPBreachPlugin plugin, Player player, PlayerSession session) {
+public record AbilityContext(SCPBreachPlugin plugin, Player player, PlayerSession session, String abilityId) {
+    public double range(double fallback) {
+        return abilityId == null ? fallback : plugin.getConfig().getDouble("abilities." + abilityId + ".range", fallback);
+    }
     public Optional<Player> nearestEnemy(double radius) {
+        double effectiveRadius = range(radius);
         return plugin.getServer().getOnlinePlayers().stream()
                 .filter(candidate -> !candidate.getUniqueId().equals(player.getUniqueId()))
                 .filter(candidate -> {
@@ -17,7 +21,7 @@ public record AbilityContext(SCPBreachPlugin plugin, Player player, PlayerSessio
                     return other != null && other.alive() && other.faction() != session.faction();
                 })
                 .filter(candidate -> candidate.getWorld().equals(player.getWorld()))
-                .filter(candidate -> candidate.getLocation().distanceSquared(player.getLocation()) <= radius * radius)
+                .filter(candidate -> candidate.getLocation().distanceSquared(player.getLocation()) <= effectiveRadius * effectiveRadius)
                 .min(Comparator.comparingDouble(candidate -> candidate.getLocation().distanceSquared(player.getLocation())))
                 .map(candidate -> (Player) candidate);
     }
