@@ -17,6 +17,7 @@ public final class PlayerSession {
     private UUID aggressionTarget;
     private long graceUntil;
     private boolean pending0492;
+    private boolean pending076;
     private final Map<String, Long> cooldowns = new HashMap<>();
     private final Map<String, Double> damageTaken = new HashMap<>();
 
@@ -44,6 +45,8 @@ public final class PlayerSession {
     public double maxEnergy() { return scp == null ? 100.0 : scp.maxEnergy(); }
     public UUID aggressionTarget() { return aggressionTarget; }
     public void aggressionTarget(UUID target) { this.aggressionTarget = target; }
+    public boolean pending076() { return pending076; }
+    public void pending076(boolean pending) { this.pending076 = pending; }
     public boolean pending0492() { return pending0492; }
     public void pending0492(boolean pending) { this.pending0492 = pending; }
     public long graceUntil() { return graceUntil; }
