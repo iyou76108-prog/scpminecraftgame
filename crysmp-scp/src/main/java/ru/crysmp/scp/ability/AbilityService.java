@@ -2,6 +2,7 @@ package ru.crysmp.scp.ability;
 
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -10,6 +11,7 @@ import org.bukkit.persistence.PersistentDataType;
 import ru.crysmp.scp.SCPBreachPlugin;
 import ru.crysmp.scp.ability.impl.*;
 import ru.crysmp.scp.game.PlayerSession;
+import ru.crysmp.scp.scp.SCPType;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -63,6 +65,21 @@ public final class AbilityService {
         String id = session.scp() != null ? session.scp().abilityId() : session.role().abilityId();
         Ability ability = abilities.get(id);
         if (ability != null) player.getInventory().setItem(0, createAbilityItem(ability));
+        if (session.scp() == SCPType.SCP_076_2 || session.scp() == SCPType.SCP_001_CLEF) {
+            ItemStack weapon = new ItemStack(Material.NETHERITE_SWORD);
+            ItemMeta weaponMeta = weapon.getItemMeta();
+            if (session.scp() == SCPType.SCP_001_CLEF) {
+                weaponMeta.setDisplayName(ChatColor.GOLD + "Меч священного пламени");
+                weaponMeta.addEnchant(Enchantment.FIRE_ASPECT, 2, true);
+                weaponMeta.addEnchant(Enchantment.SHARPNESS, 8, true);
+            } else {
+                weaponMeta.setDisplayName(ChatColor.DARK_RED + "Клинок Able");
+                weaponMeta.addEnchant(Enchantment.SHARPNESS, 5, true);
+            }
+            weaponMeta.setUnbreakable(true);
+            weapon.setItemMeta(weaponMeta);
+            player.getInventory().setItem(1, weapon);
+        }
         ItemStack identity = new ItemStack(Material.PAPER);
         ItemMeta meta = identity.getItemMeta();
         meta.setDisplayName(ChatColor.GOLD + "Протокол BREACH");
@@ -75,7 +92,18 @@ public final class AbilityService {
         ItemStack item = new ItemStack(Material.NETHER_STAR);
         ItemMeta meta = item.getItemMeta();
         meta.setDisplayName(ChatColor.LIGHT_PURPLE + ability.displayName());
-        meta.setLore(java.util.List.of(ChatColor.GRAY + ability.description(), ChatColor.YELLOW + "ПКМ — активировать", ChatColor.DARK_GRAY + "ID: " + ability.id()));
+        long cooldown = plugin.getConfig().getLong("abilities." + ability.id() + ".cooldown-seconds",
+                Math.max(1, ability.defaultCooldownTicks() / 20));
+        double energy = plugin.getConfig().getDouble("abilities." + ability.id() + ".energy", ability.energyCost());
+        double range = plugin.getConfig().getDouble("abilities." + ability.id() + ".range", ability.range());
+        meta.setLore(java.util.List.of(
+                ChatColor.GRAY + ability.description(),
+                ChatColor.YELLOW + "ПКМ — активировать",
+                ChatColor.DARK_AQUA + "Тип: " + ability.type().name(),
+                ChatColor.AQUA + "Радиус: " + range + " блоков",
+                ChatColor.LIGHT_PURPLE + "Энергия: " + energy,
+                ChatColor.GRAY + "Перезарядка: " + cooldown + " сек.",
+                ChatColor.DARK_GRAY + "ID: " + ability.id()));
         meta.getPersistentDataContainer().set(abilityKey, PersistentDataType.STRING, ability.id());
         item.setItemMeta(meta);
         return item;
@@ -101,7 +129,7 @@ public final class AbilityService {
             return false;
         }
         try {
-            boolean success = ability.execute(new AbilityContext(plugin, player, session));
+            boolean success = ability.execute(new AbilityContext(plugin, player, session, id));
             if (!success) {
                 player.sendMessage("§7Нет подходящей цели или условия способности не выполнены.");
                 return false;
