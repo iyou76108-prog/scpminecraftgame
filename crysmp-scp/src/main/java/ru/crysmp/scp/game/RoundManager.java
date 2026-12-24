@@ -101,7 +101,8 @@ public final class RoundManager {
             DefenderRole role = faction == Faction.DEFENDERS ? DefenderRole.random() : null;
             if (faction == Faction.PREDATORS) {
                 scp = plugin.scps().roll(Faction.PREDATORS, selectedPredators, plugin.getConfig().getBoolean("game.allow-apocalyptic-roll", false));
-                if (scp == null || scp.isClef001()) scp = SCPType.SCP_173;
+                if (scp == null) scp = SCPType.SCP_049_2;
+                if (scp.isClef001()) scp = SCPType.SCP_173;
                 selectedPredators.add(scp.id());
             } else if (supportCount < 1 && random.nextDouble() < plugin.getConfig().getDouble("game.support-scp-chance", 0.08)) {
                 scp = plugin.scps().roll(Faction.DEFENDERS, Set.of(), false);
@@ -162,7 +163,9 @@ public final class RoundManager {
                     }
                     ticks++;
                     if (ticks % 5 == 0 && ticks < rouletteSeconds * 20) {
-                        List<SCPType> types = plugin.scps().all();
+                        List<SCPType> types = plugin.scps().rouletteOptions(Faction.PREDATORS,
+                                plugin.getConfig().getBoolean("game.allow-apocalyptic-roll", false));
+                        if (types.isEmpty()) types = List.of(session.scp());
                         SCPType sample = types.get(random.nextInt(types.size()));
                         plugin.hud().roulette(player, "SCP-" + sample.id() + " — " + sample.displayName()
                                 + " §8[" + sample.rarity() + "]", false);
@@ -200,7 +203,7 @@ public final class RoundManager {
                     return;
                 }
                 frame++;
-                int interval = frame < totalFrames / 2 ? 1 : frame < totalFrames * 3 / 4 ? 2 : frame < totalFrames * 9 / 10 ? 3 : 5;
+                int interval = frame < totalFrames / 2 ? 1 : frame < totalFrames * 3 / 4 ? 2 : frame < totalFrames * 9 / 10 ? 4 : 7;
                 if (frame % interval == 0 && frame < totalFrames) {
                     List<String> cards = plugin.incidents().ids();
                     String sample = cards.get(random.nextInt(cards.size()));
