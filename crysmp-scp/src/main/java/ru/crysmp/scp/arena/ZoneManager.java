@@ -84,6 +84,11 @@ public final class ZoneManager {
         public int maxY() { return maxY; }
         public int maxZ() { return maxZ; }
 
+        public Location center() {
+            return new Location(world, (minX + maxX) / 2.0 + 0.5,
+                    (minY + maxY) / 2.0 + 0.1, (minZ + maxZ) / 2.0 + 0.5);
+        }
+
         public boolean contains(Location location) {
             if (location.getWorld() == null || !location.getWorld().equals(world)) return false;
             return location.getBlockX() >= minX && location.getBlockX() <= maxX
