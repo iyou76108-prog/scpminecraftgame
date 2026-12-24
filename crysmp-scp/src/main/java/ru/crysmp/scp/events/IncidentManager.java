@@ -66,27 +66,40 @@ public final class IncidentManager {
     public String currentId() { return currentId; }
     public String displayName() { return currentId == null ? "Без активной ситуации" : NAMES.getOrDefault(currentId, currentId); }
 
-    public boolean startRandom() {
+    public List<String> ids() {
+        return NAMES.keySet().stream().sorted().toList();
+    }
+
+    public String displayNameFor(String id) {
+        return NAMES.getOrDefault(id, id);
+    }
+
+    public String rollRandomId() {
         ConfigurationSection section = config.getConfigurationSection("incidents");
-        if (section == null) return false;
+        if (section == null) return null;
         List<String> ids = new ArrayList<>();
         List<Double> weights = new ArrayList<>();
-        double total = 0;
+        double total = 0.0;
         for (String id : section.getKeys(false)) {
-            if (!section.getBoolean(id + ".enabled", true)) continue;
+            if (!NAMES.containsKey(id) || !section.getBoolean(id + ".enabled", true)) continue;
             double weight = section.getDouble(id + ".weight", 1.0);
-            if (weight <= 0) continue;
+            if (weight <= 0.0) continue;
             ids.add(id);
             weights.add(weight);
             total += weight;
         }
-        if (ids.isEmpty()) return false;
+        if (ids.isEmpty()) return null;
         double roll = random.nextDouble() * total;
         for (int i = 0; i < ids.size(); i++) {
             roll -= weights.get(i);
-            if (roll <= 0) return start(ids.get(i));
+            if (roll <= 0.0) return ids.get(i);
         }
-        return start(ids.get(ids.size() - 1));
+        return ids.get(ids.size() - 1);
+    }
+
+    public boolean startRandom() {
+        String id = rollRandomId();
+        return id != null && start(id);
     }
 
     public boolean start(String id) {
