@@ -1,7 +1,6 @@
 {
   "pack": {
-    "description": "SCP: BREACH PROTOCOL - original player avatar cosmetics",
-    "min_format": 69,
-    "max_format": 75
+    "pack_format": 75,
+    "description": "SCP: BREACH PROTOCOL — original player avatar cosmetics"
   }
 }

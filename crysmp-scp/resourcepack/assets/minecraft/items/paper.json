@@ -4,19 +4,94 @@
     "property": "minecraft:custom_model_data",
     "index": 0,
     "entries": [
-      {"threshold": 173, "model": {"type": "minecraft:model", "model": "scp:item/scp_173"}},
-      {"threshold": 096, "model": {"type": "minecraft:model", "model": "scp:item/scp_096"}},
-      {"threshold": 106, "model": {"type": "minecraft:model", "model": "scp:item/scp_106"}},
-      {"threshold": 049, "model": {"type": "minecraft:model", "model": "scp:item/scp_049"}},
-      {"threshold": 939, "model": {"type": "minecraft:model", "model": "scp:item/scp_939"}},
-      {"threshold": 682, "model": {"type": "minecraft:model", "model": "scp:item/scp_682"}},
-      {"threshold": 762, "model": {"type": "minecraft:model", "model": "scp:item/scp_076"}},
-      {"threshold": 035, "model": {"type": "minecraft:model", "model": "scp:item/scp_035"}},
-      {"threshold": 999, "model": {"type": "minecraft:model", "model": "scp:item/scp_999"}},
-      {"threshold": 131, "model": {"type": "minecraft:model", "model": "scp:item/scp_131"}},
-      {"threshold": 343, "model": {"type": "minecraft:model", "model": "scp:item/scp_343"}},
-      {"threshold": 001, "model": {"type": "minecraft:model", "model": "scp:item/scp_001"}}
+      {
+        "threshold": 1,
+        "model": {
+          "type": "minecraft:model",
+          "model": "scp:item/scp_001"
+        }
+      },
+      {
+        "threshold": 35,
+        "model": {
+          "type": "minecraft:model",
+          "model": "scp:item/scp_035"
+        }
+      },
+      {
+        "threshold": 49,
+        "model": {
+          "type": "minecraft:model",
+          "model": "scp:item/scp_049"
+        }
+      },
+      {
+        "threshold": 96,
+        "model": {
+          "type": "minecraft:model",
+          "model": "scp:item/scp_096"
+        }
+      },
+      {
+        "threshold": 106,
+        "model": {
+          "type": "minecraft:model",
+          "model": "scp:item/scp_106"
+        }
+      },
+      {
+        "threshold": 131,
+        "model": {
+          "type": "minecraft:model",
+          "model": "scp:item/scp_131"
+        }
+      },
+      {
+        "threshold": 173,
+        "model": {
+          "type": "minecraft:model",
+          "model": "scp:item/scp_173"
+        }
+      },
+      {
+        "threshold": 343,
+        "model": {
+          "type": "minecraft:model",
+          "model": "scp:item/scp_343"
+        }
+      },
+      {
+        "threshold": 682,
+        "model": {
+          "type": "minecraft:model",
+          "model": "scp:item/scp_682"
+        }
+      },
+      {
+        "threshold": 762,
+        "model": {
+          "type": "minecraft:model",
+          "model": "scp:item/scp_076"
+        }
+      },
+      {
+        "threshold": 939,
+        "model": {
+          "type": "minecraft:model",
+          "model": "scp:item/scp_939"
+        }
+      },
+      {
+        "threshold": 999,
+        "model": {
+          "type": "minecraft:model",
+          "model": "scp:item/scp_999"
+        }
+      }
     ],
-    "fallback": {"type": "minecraft:model", "model": "minecraft:item/paper"}
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/paper"
+    }
   }
 }
