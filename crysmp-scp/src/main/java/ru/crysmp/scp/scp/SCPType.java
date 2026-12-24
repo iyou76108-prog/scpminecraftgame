@@ -27,8 +27,8 @@ public enum SCPType {
             "Разведка и предупреждение о ближайших опасностях; поддерживающая роль."),
     SCP_343("343", "Бог", "Safe", "Classified", 100, 0.25f, 150, 2, 1, "reality_step", Faction.DEFENDERS, 343,
             "В статье заявлено кажущееся всемогущество; способности в игре — ограниченная адаптация наблюдавшихся проявлений."),
-    SCP_001_CLEF("001-CLEF", "Хранитель Врат", "Euclid/Keter", "Apocalyptic", 300, 0.30f, 200, 1, 1, "gate_edict", Faction.PREDATORS, 1,
-            "Только Dr Clef's Proposal: крыловидные отростки, огненное оружие, близкая зона уничтожения и мысленные директивы.");
+    SCP_001_CLEF("001", "Бог-Творец", "Apollyon", "Apocalyptic", 300, 0.30f, 300, 1, 1, "divine_judgement", Faction.PREDATORS, 1,
+            "Авторская игровая интерпретация SCP-001 как божественного существа: полёт, изменение мира, свет, время, перепись реальности и бессмертие.");
 
     private final String id;
     private final String name;
@@ -76,7 +76,7 @@ public enum SCPType {
     public int modelId() { return modelId; }
     public String summary() { return summary; }
     public boolean isClef001() { return this == SCP_001_CLEF; }
-    public String proposalId() { return isClef001() ? "dr-clef" : null; }
+    public String proposalId() { return isClef001() ? "god-creator" : null; }
 
     public static SCPType byId(String id) {
         if (id == null) return null;

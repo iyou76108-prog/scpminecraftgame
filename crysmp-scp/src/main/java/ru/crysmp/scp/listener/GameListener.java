@@ -55,6 +55,14 @@ public final class GameListener implements Listener {
         if (!(event.getEntity() instanceof Player player)) return;
         PlayerSession session = plugin.rounds().session(player.getUniqueId());
         if (session == null || !session.alive()) return;
+        if (session.scp() == SCPType.SCP_001_CLEF) {
+            event.setCancelled(true);
+            if (event.getCause() == EntityDamageEvent.DamageCause.VOID) {
+                player.teleport(player.getWorld().getSpawnLocation());
+                player.setFallDistance(0);
+            }
+            return;
+        }
         if (session.scp() == SCPType.SCP_343 && event.getCause() != EntityDamageEvent.DamageCause.VOID) {
             event.setCancelled(true);
             return;
