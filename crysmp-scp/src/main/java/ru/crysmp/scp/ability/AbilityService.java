@@ -27,6 +27,7 @@ public final class AbilityService {
         register(new ShyPursuit());
         register(new PocketRift());
         register(new PestilentTouch());
+        register(new InfectedHunt());
         register(new EchoLure());
         register(new AdaptiveRoar());
         register(new BladeStorm());
