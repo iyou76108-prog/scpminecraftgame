@@ -260,8 +260,10 @@ public final class RoundManager {
                 case SCP_096 -> updateShyGuy(player, session);
                 case SCP_682 -> {
                     player.setHealth(Math.min(player.getMaxHealth(), player.getHealth() + 0.65));
-                    int hits = session.damageTaken().size();
-                    if (hits >= 3) player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 40, 1, false, false, false));
+                    double totalExposure = session.damageTaken().values().stream().mapToDouble(Double::doubleValue).sum();
+                    if (totalExposure >= 6.0) {
+                        player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 40, 1, false, false, false));
+                    }
                 }
                 case SCP_999 -> {
                     for (Player ally : player.getWorld().getPlayers()) {
@@ -357,11 +359,13 @@ public final class RoundManager {
         return a != null && b != null && a.alive() && b.alive() && a.faction() != b.faction();
     }
 
-    public void recordDamage(Player player, String cause) {
+    public double recordDamage(Player player, String cause) {
         PlayerSession session = sessions.get(player.getUniqueId());
-        if (session != null && session.scp() == SCPType.SCP_682) {
-            session.damageTaken().merge(cause, 1.0, Double::sum);
-        }
+        if (session == null || session.scp() != SCPType.SCP_682) return 1.0;
+        double hits = session.damageTaken().merge(cause, 1.0, Double::sum);
+        if (hits >= 4.0) return plugin.getConfig().getDouble("scp.682.adapted-damage-multiplier", 0.30);
+        if (hits >= 2.0) return plugin.getConfig().getDouble("scp.682.repeated-damage-multiplier", 0.45);
+        return plugin.getConfig().getDouble("scp.682.initial-damage-multiplier", 0.65);
     }
 
     public void handleDeath(Player player) {
