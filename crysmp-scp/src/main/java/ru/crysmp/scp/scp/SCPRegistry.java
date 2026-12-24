@@ -38,7 +38,7 @@ public final class SCPRegistry {
         double total = 0.0;
         for (SCPType type : SCPType.values()) {
             if (type.defaultFaction() != faction) continue;
-            String path = "scps." + type.id();
+            String path = "scps." + type.id().toLowerCase(java.util.Locale.ROOT);
             if (!config.getBoolean(path + ".enabled", true)) continue;
             if (type.isClef001() && !allowApocalyptic) continue;
             int cap = config.getInt(path + ".max-per-round", type.defaultMaxPerRound());
