@@ -36,6 +36,7 @@ public final class RoundManager {
     private long startedAt;
     private long tickCounter;
     private Faction winner;
+    private boolean testMode;
 
     public RoundManager(SCPBreachPlugin plugin) { this.plugin = plugin; }
 
@@ -77,6 +78,47 @@ public final class RoundManager {
                 remaining--;
             }
         }, 0L, 20L);
+        return true;
+    }
+
+    public boolean startTestRound(Player player, String scpId) {
+        if (phase != RoundPhase.WAITING || player == null || !player.isOnline()) return false;
+        SCPType type = SCPType.byId(scpId);
+        if (type == null) return false;
+
+        setPhase(RoundPhase.COUNTDOWN);
+        testMode = true;
+        sessions.clear();
+        PlayerSession session = new PlayerSession(player.getUniqueId(), PlayerSnapshot.capture(player),
+                Faction.PREDATORS, null, type);
+        sessions.put(player.getUniqueId(), session);
+
+        player.getInventory().clear();
+        player.getInventory().setArmorContents(null);
+        player.setGameMode(GameMode.ADVENTURE);
+        player.setFireTicks(0);
+        player.setFoodLevel(20);
+        player.setSaturation(20);
+        if (player.getAttribute(Attribute.MAX_HEALTH) != null) {
+            player.getAttribute(Attribute.MAX_HEALTH).setBaseValue(type.maxHealth());
+            player.setHealth(type.maxHealth());
+        }
+        player.setWalkSpeed(type.walkSpeed());
+        Location spawn = plugin.zones().spawn("predators");
+        if (spawn == null) spawn = plugin.zones().spawn("lobby");
+        if (spawn != null) player.teleport(spawn);
+
+        plugin.avatars().show(player, type);
+        plugin.abilities().grantLoadout(player, session);
+        setPhase(RoundPhase.ROLLING_SCP);
+        setPhase(RoundPhase.ROLLING_INCIDENT);
+        setPhase(RoundPhase.ACTIVE);
+        secondsRemaining = plugin.getConfig().getInt("game.round-seconds", 900);
+        startedAt = System.currentTimeMillis();
+        winner = null;
+        plugin.hud().begin(secondsRemaining);
+        player.sendTitle("§6ТЕСТОВЫЙ РЕЖИМ", "§fSCP-" + type.id() + " — без второго игрока", 5, 60, 15);
+        player.sendMessage("§aТестовый раунд запущен. Способности и механики доступны; статистика не записывается.");
         return true;
     }
 
@@ -655,7 +697,8 @@ public final class RoundManager {
         winner = winningFaction;
         plugin.incidents().stop();
         long duration = Math.max(0, (System.currentTimeMillis() - startedAt) / 1000L);
-        plugin.stats().recordRound(new ArrayList<>(sessions.values()), winningFaction, duration);
+        if (!testMode) plugin.stats().recordRound(new ArrayList<>(sessions.values()), winningFaction, duration);
+        testMode = false;
         for (PlayerSession session : new ArrayList<>(sessions.values())) {
             Player player = Bukkit.getPlayer(session.uuid());
             if (player != null) {
@@ -670,6 +713,7 @@ public final class RoundManager {
         }
         sessions.clear();
         noiseTimes.clear();
+        testMode = false;
         plugin.hud().end();
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (phase == RoundPhase.ENDING) setPhase(RoundPhase.WAITING);
