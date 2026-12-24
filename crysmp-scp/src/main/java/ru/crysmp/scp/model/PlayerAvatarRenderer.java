@@ -75,7 +75,7 @@ public final class PlayerAvatarRenderer {
         return switch (type) {
             case SCP_131 -> 0.62f;
             case SCP_999 -> 0.95f;
-            case SCP_173, SCP_106, SCP_049, SCP_035, SCP_343, SCP_076_2, SCP_049_2 -> 1.65f;
+            case SCP_173, SCP_096, SCP_106, SCP_049, SCP_035, SCP_343, SCP_076_2, SCP_049_2 -> 1.65f;
             case SCP_939 -> 1.85f;
             case SCP_682 -> 2.45f;
             case SCP_001_CLEF -> 3.1f;
