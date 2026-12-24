@@ -1,3 +1,7 @@
+scp:
+  "076":
+    return-delay-seconds: 8
+
 game:
   min-players: 2
   countdown-seconds: 10
