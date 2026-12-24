@@ -9,13 +9,13 @@ This project is a fan-made derivative work. SCP Wiki licensing requires attribut
 | SCP-173 — The Sculpture | Moto42 | https://scp-wiki.wikidot.com/scp-173 |
 | SCP-096 — The Shy Guy | Dr Dan | https://scp-wiki.wikidot.com/scp-096 |
 | SCP-106 — The Old Man | Dr Gears | https://scp-wiki.wikidot.com/scp-106 |
-| SCP-049 — Plague Doctor | Gabriel Jade; rewritten collaboratively with djkaktus | https://scp-wiki.wikidot.com/scp-049 |
-| SCP-939 — With Many Voices | Pizzamachinist (verify current page footer before public distribution) | https://scp-wiki.wikidot.com/scp-939 |
+| SCP-049 — Plague Doctor | Gabriel Jade and djkaktus (current collaboration/rewrite) | https://scp-wiki.wikidot.com/scp-049 |
+| SCP-939 — With Many Voices | Adam Smascher and EchoFourDelta | https://scp-wiki.wikidot.com/scp-939 |
 | SCP-682 — Hard-to-Destroy Reptile | Dr Gears and Epic Phail Spy | https://scp-wiki.wikidot.com/scp-682 |
-| SCP-076 / SCP-076-2 — Able | Kain Pathos Crow; rewritten by DrClef | https://scp-wiki.wikidot.com/scp-076 |
+| SCP-076 / SCP-076-2 — Able | Kain Pathos Crow (original); DrClef (current rewrite) | https://scp-wiki.wikidot.com/scp-076 |
 | SCP-035 — Possessive Mask | Kain Pathos Crow | https://scp-wiki.wikidot.com/scp-035 |
 | SCP-999 — The Tickle Monster | ProfSnider | https://scp-wiki.wikidot.com/scp-999 |
-| SCP-131 — The Eye Pods | PeppersGhost (verify current page footer before public distribution) | https://scp-wiki.wikidot.com/scp-131 |
+| SCP-131 — The Eye Pods | Unknown Author in archived attribution metadata; re-check current contributor record before distribution | https://scp-wiki.wikidot.com/scp-131 |
 | SCP-343 — God | Unknown Author (as listed in the article's citation) | https://scp-wiki.wikidot.com/scp-343 |
 | SCP-001 — The Gate Guardian | Dr Clef — **Dr Clef's Proposal only** | https://scp-wiki.wikidot.com/dr-clef-s-proposal |
 
