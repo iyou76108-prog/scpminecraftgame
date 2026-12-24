@@ -32,6 +32,20 @@ public final class SCPRegistry {
         return SCPType.byId(id);
     }
 
+    public List<SCPType> rouletteOptions(Faction faction, boolean allowApocalyptic) {
+        List<SCPType> options = new ArrayList<>();
+        for (SCPType type : SCPType.values()) {
+            if (type.defaultFaction() != faction) continue;
+            String path = "scps." + type.id().toLowerCase(java.util.Locale.ROOT);
+            if (!config.getBoolean(path + ".enabled", true)) continue;
+            if (config.getDouble(path + ".weight", type.defaultWeight()) <= 0.0) continue;
+            if (config.getBoolean(path + ".scenario-only", false) && !allowApocalyptic) continue;
+            if (type == SCPType.SCP_049_2) continue;
+            options.add(type);
+        }
+        return List.copyOf(options);
+    }
+
     public SCPType roll(Faction faction, Set<String> alreadySelected, boolean allowApocalyptic) {
         List<SCPType> candidates = new ArrayList<>();
         List<Double> weights = new ArrayList<>();
@@ -41,6 +55,7 @@ public final class SCPRegistry {
             String path = "scps." + type.id().toLowerCase(java.util.Locale.ROOT);
             if (!config.getBoolean(path + ".enabled", true)) continue;
             if (type.isClef001() && !allowApocalyptic) continue;
+            if (config.getBoolean(path + ".scenario-only", false) && !allowApocalyptic) continue;
             int cap = config.getInt(path + ".max-per-round", type.defaultMaxPerRound());
             long used = alreadySelected.stream().filter(type.id()::equalsIgnoreCase).count();
             if (used >= cap) continue;
