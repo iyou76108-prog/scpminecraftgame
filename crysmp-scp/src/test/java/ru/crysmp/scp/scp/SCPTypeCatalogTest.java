@@ -30,9 +30,9 @@ class SCPTypeCatalogTest {
     }
 
     @Test
-    void gateGuardianIsExplicitlyDrClefProposal() {
+    void godCreatorProposalIsExplicit() {
         assertTrue(SCPType.SCP_001_CLEF.isClef001());
-        assertEquals("dr-clef", SCPType.SCP_001_CLEF.proposalId());
+        assertEquals("god-creator", SCPType.SCP_001_CLEF.proposalId());
         assertNull(SCPType.SCP_173.proposalId());
     }
 

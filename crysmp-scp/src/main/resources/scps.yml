@@ -12,4 +12,4 @@ scps:
   "999": {enabled: true, weight: 5, max-per-round: 1}
   "131": {enabled: true, weight: 6, max-per-round: 2}
   "343": {enabled: true, weight: 1, max-per-round: 1}
-  "001-clef": {enabled: true, weight: 0.2, max-per-round: 1, scenario-only: true, proposal-id: dr-clef}
+  "001": {enabled: true, weight: 0.2, max-per-round: 1, scenario-only: true, proposal-id: god-creator}
