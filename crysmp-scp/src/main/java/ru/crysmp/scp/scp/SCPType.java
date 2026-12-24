@@ -61,7 +61,7 @@ public enum SCPType {
     }
 
     public String id() { return id; }
-    public String name() { return name; }
+    public String displayName() { return name; }
     public String objectClass() { return objectClass; }
     public String rarity() { return rarity; }
     public double maxHealth() { return maxHealth; }
