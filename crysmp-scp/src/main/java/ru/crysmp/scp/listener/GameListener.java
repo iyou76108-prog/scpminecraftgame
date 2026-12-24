@@ -60,8 +60,8 @@ public final class GameListener implements Listener {
             return;
         }
         if (session.scp() == SCPType.SCP_682) {
-            event.setDamage(event.getDamage() * 0.65);
-            plugin.rounds().recordDamage(player, event.getCause().name());
+            double multiplier = plugin.rounds().recordDamage(player, event.getCause().name());
+            event.setDamage(event.getDamage() * multiplier);
         }
         if (session.scp() == SCPType.SCP_001_CLEF && event.getCause() != EntityDamageEvent.DamageCause.VOID) {
             event.setDamage(event.getDamage() * 0.25);
