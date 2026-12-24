@@ -71,6 +71,10 @@ public final class GameListener implements Listener {
     @EventHandler
     public void onMove(PlayerMoveEvent event) {
         if (event.getTo() == null) return;
+        if (event.getFrom().getWorld() != null && event.getFrom().getWorld().equals(event.getTo().getWorld())
+                && event.getFrom().distanceSquared(event.getTo()) > 0.02 && !event.getPlayer().isSneaking()) {
+            plugin.rounds().recordNoise(event.getPlayer());
+        }
         PlayerSession session = plugin.rounds().session(event.getPlayer().getUniqueId());
         if (session == null || !session.alive() || session.scp() != SCPType.SCP_173) return;
         if (plugin.rounds().isObserved(event.getPlayer())
