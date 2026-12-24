@@ -25,7 +25,11 @@ public final class StoneLunge extends AbstractAbility {
             }
             player.teleport(behind);
         }
-        target.damage(13.0, player);
+        if (player.getLocation().distanceSquared(target.getLocation()) <= 3.2 * 3.2) {
+            target.damage(target.getHealth() + 1.0, player);
+        } else {
+            target.damage(13.0, player);
+        }
         player.getWorld().spawnParticle(Particle.BLOCK, player.getLocation().add(0, 1, 0), 24, 0.5, 0.5, 0.5, org.bukkit.block.data.BlockData.class.cast(org.bukkit.Material.STONE.createBlockData()));
         player.getWorld().playSound(player.getLocation(), Sound.BLOCK_STONE_BREAK, 1.4f, 0.65f);
         return true;
