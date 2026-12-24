@@ -18,7 +18,8 @@ public record AbilityContext(SCPBreachPlugin plugin, Player player, PlayerSessio
                 })
                 .filter(candidate -> candidate.getWorld().equals(player.getWorld()))
                 .filter(candidate -> candidate.getLocation().distanceSquared(player.getLocation()) <= radius * radius)
-                .min(Comparator.comparingDouble(candidate -> candidate.getLocation().distanceSquared(player.getLocation())));
+                .min(Comparator.comparingDouble(candidate -> candidate.getLocation().distanceSquared(player.getLocation())))
+                .map(candidate -> (Player) candidate);
     }
 
     public boolean isEnemy(Player candidate) {
