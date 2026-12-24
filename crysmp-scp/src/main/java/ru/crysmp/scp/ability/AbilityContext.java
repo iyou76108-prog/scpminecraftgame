@@ -1,0 +1,28 @@
+package ru.crysmp.scp.ability;
+
+import org.bukkit.entity.Player;
+import ru.crysmp.scp.SCPBreachPlugin;
+import ru.crysmp.scp.game.Faction;
+import ru.crysmp.scp.game.PlayerSession;
+
+import java.util.Comparator;
+import java.util.Optional;
+
+public record AbilityContext(SCPBreachPlugin plugin, Player player, PlayerSession session) {
+    public Optional<Player> nearestEnemy(double radius) {
+        return plugin.getServer().getOnlinePlayers().stream()
+                .filter(candidate -> !candidate.getUniqueId().equals(player.getUniqueId()))
+                .filter(candidate -> {
+                    PlayerSession other = plugin.rounds().session(candidate.getUniqueId());
+                    return other != null && other.alive() && other.faction() != session.faction();
+                })
+                .filter(candidate -> candidate.getWorld().equals(player.getWorld()))
+                .filter(candidate -> candidate.getLocation().distanceSquared(player.getLocation()) <= radius * radius)
+                .min(Comparator.comparingDouble(candidate -> candidate.getLocation().distanceSquared(player.getLocation())));
+    }
+
+    public boolean isEnemy(Player candidate) {
+        PlayerSession other = plugin.rounds().session(candidate.getUniqueId());
+        return other != null && other.alive() && other.faction() != session.faction();
+    }
+}
