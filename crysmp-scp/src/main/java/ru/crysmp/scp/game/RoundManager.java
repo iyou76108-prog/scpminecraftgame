@@ -552,6 +552,56 @@ public final class RoundManager {
         else if (!defendersAlive) finish(Faction.PREDATORS);
     }
 
+    public boolean assignFaction(Player player, Faction faction) {
+        if (!isActive()) return false;
+        PlayerSession session = sessions.get(player.getUniqueId());
+        if (session == null || faction == null) return false;
+
+        plugin.avatars().clear(player);
+        session.pending0492(false);
+        session.pending076(false);
+        session.alive(true);
+        session.aggressionTarget(null);
+        session.cooldowns().clear();
+        session.damageTaken().clear();
+        session.faction(faction);
+
+        if (faction == Faction.DEFENDERS) {
+            session.scp(null);
+            session.role(DefenderRole.random());
+            session.energy(100.0);
+            if (player.getAttribute(Attribute.MAX_HEALTH) != null) {
+                player.getAttribute(Attribute.MAX_HEALTH).setBaseValue(20.0);
+            }
+            player.setHealth(20.0);
+            player.setWalkSpeed(0.2f);
+        } else {
+            Set<String> selected = new HashSet<>();
+            for (PlayerSession other : sessions.values()) {
+                if (other != session && other.faction() == Faction.PREDATORS && other.scp() != null) {
+                    selected.add(other.scp().id());
+                }
+            }
+            SCPType type = plugin.scps().roll(Faction.PREDATORS, selected, false);
+            if (type == null) type = SCPType.SCP_049_2;
+            session.scp(type);
+            session.role(null);
+            session.energy(type.maxEnergy());
+            if (player.getAttribute(Attribute.MAX_HEALTH) != null) {
+                player.getAttribute(Attribute.MAX_HEALTH).setBaseValue(type.maxHealth());
+            }
+            player.setHealth(type.maxHealth());
+            player.setWalkSpeed(type.walkSpeed());
+            plugin.avatars().show(player, type);
+        }
+        player.setGameMode(GameMode.ADVENTURE);
+        plugin.abilities().grantLoadout(player, session);
+        player.sendMessage("§eАдминистратор изменил вашу фракцию: "
+                + (faction == Faction.DEFENDERS ? "§bЗащитники — " + session.role().displayName()
+                : "§cХищники — SCP-" + session.scp().id() + " " + session.scp().displayName()));
+        return true;
+    }
+
     public boolean assignSCP(Player player, String id) {
         if (!isActive()) return false;
         SCPType type = SCPType.byId(id);
@@ -567,7 +617,7 @@ public final class RoundManager {
         player.setWalkSpeed(type.walkSpeed());
         plugin.abilities().grantLoadout(player, session);
         plugin.avatars().show(player, type);
-        player.sendMessage("§cНазначен SCP-" + type.id() + " " + type.name());
+        player.sendMessage("§cНазначен SCP-" + type.id() + " " + type.displayName());
         return true;
     }
 
