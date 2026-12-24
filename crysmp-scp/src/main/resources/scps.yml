@@ -4,6 +4,7 @@ scps:
   "096": {enabled: true, weight: 12, max-per-round: 1}
   "106": {enabled: true, weight: 10, max-per-round: 1}
   "049": {enabled: true, weight: 13, max-per-round: 1}
+  "049-2": {enabled: true, weight: 0, max-per-round: 12}
   "939": {enabled: true, weight: 13, max-per-round: 1}
   "682": {enabled: true, weight: 5, max-per-round: 1}
   "076-2": {enabled: true, weight: 9, max-per-round: 1}
