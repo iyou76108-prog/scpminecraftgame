@@ -345,15 +345,57 @@ public final class RoundManager {
         session.aggressionTarget(null);
         plugin.avatars().clear(player);
         player.sendMessage("§cВы выведены из раунда. После завершения раунда состояние будет восстановлено.");
-        Bukkit.getScheduler().runTask(plugin, this::checkWinner);
+        if (session.pending0492()) {
+            Bukkit.getScheduler().runTaskLater(plugin, this::checkWinner, 60L);
+        } else {
+            Bukkit.getScheduler().runTask(plugin, this::checkWinner);
+        }
     }
 
     public void handleRespawn(org.bukkit.event.player.PlayerRespawnEvent event) {
-        PlayerSession session = sessions.get(event.getPlayer().getUniqueId());
+        Player player = event.getPlayer();
+        PlayerSession session = sessions.get(player.getUniqueId());
         if (session == null || session.alive()) return;
+        if (session.pending0492()) {
+            Location predatorSpawn = plugin.zones().spawn("predators");
+            if (predatorSpawn != null) event.setRespawnLocation(predatorSpawn);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> convertTo0492(player, session), 1L);
+            return;
+        }
         Location lobby = plugin.zones().spawn("lobby");
         if (lobby != null) event.setRespawnLocation(lobby);
-        Bukkit.getScheduler().runTask(plugin, () -> event.getPlayer().setGameMode(GameMode.SPECTATOR));
+        Bukkit.getScheduler().runTask(plugin, () -> player.setGameMode(GameMode.SPECTATOR));
+    }
+
+    public void mark0492(Player player) {
+        PlayerSession session = sessions.get(player.getUniqueId());
+        if (session != null && isActive() && session.faction() == Faction.DEFENDERS) {
+            session.pending0492(true);
+        }
+    }
+
+    private void convertTo0492(Player player, PlayerSession session) {
+        if (!player.isOnline() || !isActive() || sessions.get(player.getUniqueId()) != session || !session.pending0492()) return;
+        session.pending0492(false);
+        session.alive(true);
+        session.faction(Faction.PREDATORS);
+        session.role(null);
+        session.scp(SCPType.SCP_049_2);
+        session.aggressionTarget(null);
+        session.cooldowns().clear();
+        session.energy(SCPType.SCP_049_2.maxEnergy());
+        if (player.getAttribute(Attribute.MAX_HEALTH) != null) {
+            player.getAttribute(Attribute.MAX_HEALTH).setBaseValue(SCPType.SCP_049_2.maxHealth());
+        }
+        player.setGameMode(GameMode.ADVENTURE);
+        player.setHealth(SCPType.SCP_049_2.maxHealth());
+        player.setFoodLevel(20);
+        player.setWalkSpeed(SCPType.SCP_049_2.walkSpeed());
+        plugin.abilities().grantLoadout(player, session);
+        plugin.avatars().show(player, SCPType.SCP_049_2);
+        player.sendTitle("§2ПРОЦЕДУРА ЗАВЕРШЕНА", "§fВы — управляемый игроком SCP-049-2", 5, 50, 15);
+        player.sendMessage("§2Вы стали SCP-049-2. UUID и управление вашим персонажем сохранены.");
+        checkWinner();
     }
 
     public void handleQuit(Player player) {
@@ -371,6 +413,12 @@ public final class RoundManager {
         }
         PlayerSession session = sessions.get(player.getUniqueId());
         if (session == null) return;
+        if (session.pending0492() && !session.alive() && isActive()) {
+            Location predatorSpawn = plugin.zones().spawn("predators");
+            if (predatorSpawn != null) player.teleport(predatorSpawn);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> convertTo0492(player, session), 1L);
+            return;
+        }
         if (phase == RoundPhase.WAITING || phase == RoundPhase.ENDING || !session.alive()) {
             plugin.avatars().clear(player);
             session.snapshot().restore(player);
