@@ -61,6 +61,13 @@
         }
       },
       {
+        "threshold": 492,
+        "model": {
+          "type": "minecraft:model",
+          "model": "scp:item/scp_049_2"
+        }
+      },
+      {
         "threshold": 682,
         "model": {
           "type": "minecraft:model",
