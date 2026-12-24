@@ -186,16 +186,39 @@ public final class RoundManager {
     private void beginIncidentRoulette() {
         if (phase != RoundPhase.ROLLING_SCP) return;
         setPhase(RoundPhase.ROLLING_INCIDENT);
-        List<String> ids = List.of("acid-rain", "flooding", "blackout", "containment-breach", "biohazard",
-                "toxic-fog", "ventilation-failure", "lockdown", "reactor-failure", "containment-cascade",
-                "quarantine", "lab-accident", "decompression", "evacuation", "emergency-protocol");
-        String chosen = ids.get(random.nextInt(ids.size()));
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            plugin.hud().title(player, "§4РУЛЕТКА СИТУАЦИИ", "§f" + chosen.toUpperCase().replace('-', ' '));
-        }
-        plugin.incidents().start(chosen);
-        int warning = plugin.getConfig().getInt("incidents.warning-seconds", 8);
-        Bukkit.getScheduler().runTaskLater(plugin, this::beginActiveRound, Math.max(1, warning) * 20L);
+        String chosen = plugin.incidents().rollRandomId();
+        if (chosen == null) chosen = "emergency-protocol";
+        final String result = chosen;
+        int durationSeconds = plugin.getConfig().getInt("game.roulette-seconds", 7);
+        int totalFrames = Math.max(12, durationSeconds * 4);
+        new BukkitRunnable() {
+            int frame = 0;
+            @Override
+            public void run() {
+                if (phase != RoundPhase.ROLLING_INCIDENT) {
+                    cancel();
+                    return;
+                }
+                frame++;
+                int interval = frame < totalFrames / 2 ? 1 : frame < totalFrames * 3 / 4 ? 2 : frame < totalFrames * 9 / 10 ? 3 : 5;
+                if (frame % interval == 0 && frame < totalFrames) {
+                    List<String> cards = plugin.incidents().ids();
+                    String sample = cards.get(random.nextInt(cards.size()));
+                    for (Player player : Bukkit.getOnlinePlayers()) {
+                        plugin.hud().title(player, "§4РУЛЕТКА СИТУАЦИИ", "§f" + plugin.incidents().displayNameFor(sample));
+                    }
+                }
+                if (frame >= totalFrames) {
+                    for (Player player : Bukkit.getOnlinePlayers()) {
+                        plugin.hud().title(player, "§cСИТУАЦИЯ ВЫБРАНА", "§f" + plugin.incidents().displayNameFor(result));
+                    }
+                    cancel();
+                    plugin.incidents().start(result);
+                    int warning = plugin.getConfig().getInt("incidents.warning-seconds", 8);
+                    Bukkit.getScheduler().runTaskLater(plugin, RoundManager.this::beginActiveRound, Math.max(1, warning) * 20L);
+                }
+            }
+        }.runTaskTimer(plugin, 0L, 5L);
     }
 
     private void beginActiveRound() {
