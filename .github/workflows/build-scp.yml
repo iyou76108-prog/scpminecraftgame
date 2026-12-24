@@ -32,11 +32,15 @@ jobs:
         run: |
           cd crysmp-scp/resourcepack
           zip -qr ../SCP-Breach-Protocol-1.21.11.zip .
-      - name: Upload plugin and resource pack
+      - name: Upload plugin JAR
         uses: actions/upload-artifact@v4
         with:
-          name: SCP-Breach-Protocol-1.0.0
-          path: |
-            crysmp-scp/target/SCP-Breach-Protocol-1.0.0.jar
-            crysmp-scp/SCP-Breach-Protocol-1.21.11.zip
+          name: SCP-Breach-Protocol-JAR
+          path: crysmp-scp/target/SCP-Breach-Protocol-1.0.0.jar
+          if-no-files-found: error
+      - name: Upload resource pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: SCP-Breach-Protocol-ResourcePack-1.21.11
+          path: crysmp-scp/SCP-Breach-Protocol-1.21.11.zip
           if-no-files-found: error
