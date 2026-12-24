@@ -333,7 +333,7 @@ public final class RoundManager {
         for (Player observer : Bukkit.getOnlinePlayers()) {
             if (observer.getUniqueId().equals(target.getUniqueId()) || !observer.getWorld().equals(target.getWorld())) continue;
             PlayerSession session = sessions.get(observer.getUniqueId());
-            if (session == null || !session.alive() || session.faction() != Faction.DEFENDERS) continue;
+            if (session == null || !session.alive()) continue;
             if (observer.getLocation().distanceSquared(target.getLocation()) > 28 * 28) continue;
             if (looksAt(observer, target, 0.93)) return true;
         }
@@ -376,11 +376,17 @@ public final class RoundManager {
         plugin.avatars().clear(player);
         player.sendMessage("§cВы выведены из раунда. После завершения раунда состояние будет восстановлено.");
         if (session.pending0492()) {
-            Bukkit.getScheduler().runTaskLater(plugin, this::checkWinner, 60L);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (session.pending0492() && !session.alive()) session.pending0492(false);
+                checkWinner();
+            }, 60L);
         } else if (session.scp() == SCPType.SCP_076_2) {
             session.pending076(true);
             long delay = plugin.getConfig().getLong("scp.076.return-delay-seconds", 8L);
-            Bukkit.getScheduler().runTaskLater(plugin, this::checkWinner, Math.max(1L, delay * 20L + 40L));
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (session.pending076() && !session.alive()) session.pending076(false);
+                checkWinner();
+            }, Math.max(1L, delay * 20L + 40L));
         } else {
             Bukkit.getScheduler().runTask(plugin, this::checkWinner);
         }
@@ -507,7 +513,10 @@ public final class RoundManager {
         boolean predatorsAlive = false;
         long now = System.currentTimeMillis();
         for (PlayerSession session : sessions.values()) {
-            if (!session.alive()) continue;
+            if (!session.alive()) {
+                if (session.pending076() || session.pending0492()) predatorsAlive = true;
+                continue;
+            }
             Player online = Bukkit.getPlayer(session.uuid());
             if (online == null && (session.graceUntil() == 0 || session.graceUntil() <= now)) continue;
             if (session.faction() == Faction.DEFENDERS) defendersAlive = true;
