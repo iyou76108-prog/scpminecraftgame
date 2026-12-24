@@ -1,6 +1,10 @@
 scp:
   "076":
     return-delay-seconds: 8
+  "682":
+    initial-damage-multiplier: 0.65
+    repeated-damage-multiplier: 0.45
+    adapted-damage-multiplier: 0.30
 
 game:
   min-players: 2

@@ -14,7 +14,7 @@ public final class RealityStep extends AbstractAbility {
 
     @Override public boolean execute(AbilityContext context) {
         Player player = context.player();
-        Location destination = player.getEyeLocation().add(player.getEyeLocation().getDirection().normalize().multiply(8));
+        Location destination = player.getEyeLocation().add(player.getEyeLocation().getDirection().normalize().multiply(context.range(8.0)));
         destination.setPitch(player.getLocation().getPitch());
         destination.setYaw(player.getLocation().getYaw());
         if (!destination.getBlock().isPassable() || !destination.clone().add(0, 1, 0).getBlock().isPassable()) return false;
