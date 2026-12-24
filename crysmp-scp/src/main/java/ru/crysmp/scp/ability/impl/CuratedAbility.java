@@ -124,13 +124,26 @@ public final class CuratedAbility implements Ability {
             default -> false;
         };
     }
+    private static boolean isEnemy(AbilityContext c,Player t){
+        if(t==c.player())return false;
+        try{
+            java.lang.reflect.Method m=c.getClass().getMethod("isEnemy",Player.class);
+            return Boolean.TRUE.equals(m.invoke(c,t));
+        }catch(ReflectiveOperationException ignored){}
+        try{
+            Object rounds=c.plugin().rounds();
+            java.lang.reflect.Method m=rounds.getClass().getMethod("isEnemy",Player.class,Player.class);
+            return Boolean.TRUE.equals(m.invoke(rounds,c.player(),t));
+        }catch(ReflectiveOperationException ignored){}
+        return false;
+    }
     private static List<Player> enemies(AbilityContext c,double radius){
         double r=radius*radius;
-        return c.player().getWorld().getPlayers().stream().filter(c::isEnemy).filter(t->t.getLocation().distanceSquared(c.player().getLocation())<=r).toList();
+        return c.player().getWorld().getPlayers().stream().filter(t->isEnemy(c,t)).filter(t->t.getLocation().distanceSquared(c.player().getLocation())<=r).toList();
     }
     private static List<Player> allies(AbilityContext c,double radius){
         double r=radius*radius;
-        return c.player().getWorld().getPlayers().stream().filter(t->!c.isEnemy(t)).filter(t->t.getLocation().distanceSquared(c.player().getLocation())<=r).toList();
+        return c.player().getWorld().getPlayers().stream().filter(t->t!=c.player()&&!isEnemy(c,t)).filter(t->t.getLocation().distanceSquared(c.player().getLocation())<=r).toList();
     }
     private static void heal(Player p,double n){p.setHealth(Math.min(p.getMaxHealth(),p.getHealth()+n));}
     private boolean hit(AbilityContext c,double dmg,PotionEffectType effect,int duration,int amp){
