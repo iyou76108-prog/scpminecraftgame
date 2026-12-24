@@ -33,7 +33,9 @@ The packaged plugin is `target/SCP-Breach-Protocol-1.0.0.jar`.
 - `/scp setspawn <defenders|predators|pocket>`
 - `/scp setzone <name> <pos1|pos2|save>`
 - `/scp roulette`
-- `/scp event <event-id>`
+- `/scp event <event-id|random|cancel>`
+- `/scp faction <player> <defenders|predators>`
+- `/scp tpzone <zone-name>`
 - `/scp give <player> <scp-id>`
 - `/scp reset <player>`
 - `/scp stats [player]`
@@ -43,13 +45,13 @@ The packaged plugin is `target/SCP-Breach-Protocol-1.0.0.jar`.
 
 - `scp.play` — enter rounds (default true)
 - `scp.ability` — use role/SCP abilities (default true)
-- `scp.admin` — administration, event control, zone editing, role assignment (default op)
+- `scp.admin` — administration, event control, faction/role assignment, zone editing and zone teleport (default op)
 
 ## Round rules
 
 The round flow is queue → countdown → faction/SCP assignment → SCP roulette → incident roulette → active round → win check → restoration. The default minimum is 2 players. Defenders win when all hostile Predators are eliminated or the round timer expires; Predators win when all Defender-side players are eliminated. Player disconnects receive a configurable grace period before counting as an elimination.
 
-Players' original inventory, armor, offhand, game mode, health, hunger, flight flags, location, fire ticks, and potion effects are snapshotted and restored at round end. Runtime role data is not persisted across server restarts; an interrupted round safely resets to the lobby on next boot.
+Players' original inventory, armor, offhand, game mode, health, hunger, flight flags, location, fire ticks, and potion effects are snapshotted in memory and restored at normal round end or clean plugin shutdown. Runtime role data and snapshots are not persisted across a hard crash or power loss; after an unclean shutdown, player state may require manual recovery.
 
 ## Facility zones
 
