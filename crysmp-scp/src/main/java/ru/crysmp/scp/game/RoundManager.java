@@ -8,6 +8,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 import ru.crysmp.scp.SCPBreachPlugin;
 import ru.crysmp.scp.scp.SCPType;
@@ -152,32 +153,32 @@ public final class RoundManager {
             if (session.scp() == null) continue;
             Player player = Bukkit.getPlayer(session.uuid());
             if (player == null) continue;
-            Bukkit.getScheduler().runTaskTimer(plugin, new Runnable() {
+            new BukkitRunnable() {
                 int ticks = 0;
                 @Override public void run() {
-                    if (!player.isOnline() || phase != RoundPhase.ROLLING_SCP) return;
+                    if (!player.isOnline() || phase != RoundPhase.ROLLING_SCP) {
+                        cancel();
+                        return;
+                    }
                     ticks++;
                     if (ticks % 5 == 0 && ticks < rouletteSeconds * 20) {
                         List<SCPType> types = plugin.scps().all();
                         SCPType sample = types.get(random.nextInt(types.size()));
-                        plugin.hud().roulette(player, "SCP-" + sample.id() + " — " + sample.name() + " §8[" + sample.rarity() + "]", false);
+                        plugin.hud().roulette(player, "SCP-" + sample.id() + " — " + sample.displayName()
+                                + " §8[" + sample.rarity() + "]", false);
                     }
                     if (ticks >= rouletteSeconds * 20) {
-                        plugin.hud().roulette(player, "§6SCP-" + session.scp().id() + " — " + session.scp().name(),
-                                true);
-                        player.sendMessage("§cНазначено: §fSCP-" + session.scp().id() + " §7(" + session.scp().objectClass() + ")");
-                        if (session.scp().isClef001()) player.sendMessage("§6Используется исключительно предложение Dr Clef — SCP-001.");
-                        Bukkit.getScheduler().runTask(plugin, () -> {
-                            if (phase == RoundPhase.ROLLING_SCP && ticks >= rouletteSeconds * 20) {
-                                // The per-player task cancels itself through its local flag below.
-                            }
-                        });
-                        if (ticks == rouletteSeconds * 20) {
-                            Bukkit.getScheduler().runTask(plugin, () -> { });
+                        plugin.hud().roulette(player, "§6SCP-" + session.scp().id() + " — "
+                                + session.scp().displayName(), true);
+                        player.sendMessage("§cНазначено: §fSCP-" + session.scp().id()
+                                + " §7(" + session.scp().objectClass() + ")");
+                        if (session.scp().isClef001()) {
+                            player.sendMessage("§6Используется исключительно предложение Dr Clef — SCP-001.");
                         }
+                        cancel();
                     }
                 }
-            }, 0L, 5L);
+            }.runTaskTimer(plugin, 0L, 5L);
         }
         Bukkit.getScheduler().runTaskLater(plugin, this::beginIncidentRoulette, rouletteSeconds * 20L + 10L);
     }
@@ -208,8 +209,14 @@ public final class RoundManager {
 
     public void tick() {
         tickCounter++;
-        if (phase != RoundPhase.ACTIVE) return;
-        if (tickCounter % 20 != 0) return;
+        if (phase != RoundPhase.ACTIVE || tickCounter % 20 != 0) return;
+        long now = System.currentTimeMillis();
+        for (PlayerSession session : sessions.values()) {
+            if (session.alive() && Bukkit.getPlayer(session.uuid()) == null
+                    && session.graceUntil() > 0 && now >= session.graceUntil()) {
+                session.alive(false);
+            }
+        }
         secondsRemaining--;
         processPassiveAbilities();
         checkWinner();
@@ -351,7 +358,7 @@ public final class RoundManager {
 
     public void handleQuit(Player player) {
         PlayerSession session = sessions.get(player.getUniqueId());
-        if (session == null || !isActive()) return;
+        if (session == null || !session.alive()) return;
         int grace = plugin.getConfig().getInt("game.disconnect-grace-seconds", 30);
         session.graceUntil(System.currentTimeMillis() + grace * 1000L);
     }
@@ -364,11 +371,13 @@ public final class RoundManager {
         }
         PlayerSession session = sessions.get(player.getUniqueId());
         if (session == null) return;
-        if (!isActive() || !session.alive()) {
+        if (phase == RoundPhase.WAITING || phase == RoundPhase.ENDING || !session.alive()) {
+            plugin.avatars().clear(player);
             session.snapshot().restore(player);
             sessions.remove(player.getUniqueId());
             return;
         }
+        session.graceUntil(0L);
         player.setGameMode(GameMode.ADVENTURE);
         plugin.abilities().grantLoadout(player, session);
         if (session.scp() != null) plugin.avatars().show(player, session.scp());
@@ -378,8 +387,11 @@ public final class RoundManager {
         if (phase != RoundPhase.ACTIVE) return;
         boolean defendersAlive = false;
         boolean predatorsAlive = false;
+        long now = System.currentTimeMillis();
         for (PlayerSession session : sessions.values()) {
-            if (!session.alive() || Bukkit.getPlayer(session.uuid()) == null) continue;
+            if (!session.alive()) continue;
+            Player online = Bukkit.getPlayer(session.uuid());
+            if (online == null && (session.graceUntil() == 0 || session.graceUntil() <= now)) continue;
             if (session.faction() == Faction.DEFENDERS) defendersAlive = true;
             else predatorsAlive = true;
         }
@@ -416,10 +428,24 @@ public final class RoundManager {
 
     public void finish(Faction winningFaction) {
         if (phase == RoundPhase.WAITING || phase == RoundPhase.ENDING) return;
+        if (countdownTask != null) {
+            countdownTask.cancel();
+            countdownTask = null;
+        }
         if (phase != RoundPhase.ACTIVE) {
-            if (countdownTask != null) countdownTask.cancel();
-            setPhase(RoundPhase.WAITING);
+            plugin.incidents().stop();
+            for (PlayerSession session : new ArrayList<>(sessions.values())) {
+                Player player = Bukkit.getPlayer(session.uuid());
+                if (player != null) {
+                    plugin.avatars().clear(player);
+                    session.snapshot().restore(player);
+                } else {
+                    pendingRestore.put(session.uuid(), session.snapshot());
+                }
+            }
             sessions.clear();
+            plugin.hud().end();
+            setPhase(RoundPhase.WAITING);
             return;
         }
         setPhase(RoundPhase.ENDING);
@@ -432,7 +458,9 @@ public final class RoundManager {
             if (player != null) {
                 plugin.avatars().clear(player);
                 session.snapshot().restore(player);
-                player.sendTitle("§6РАУНД ЗАВЕРШЁН", winningFaction == Faction.DEFENDERS ? "§bПобеда Защитников" : "§cПобеда Хищников", 5, 60, 15);
+                player.sendTitle("§6РАУНД ЗАВЕРШЁН",
+                        winningFaction == Faction.DEFENDERS ? "§bПобеда Защитников" : "§cПобеда Хищников",
+                        5, 60, 15);
             } else {
                 pendingRestore.put(session.uuid(), session.snapshot());
             }
@@ -445,15 +473,27 @@ public final class RoundManager {
     }
 
     public void shutdown() {
-        if (phase != RoundPhase.WAITING && phase != RoundPhase.ENDING) {
-            if (phase == RoundPhase.ACTIVE) finish(Faction.DEFENDERS);
-            else {
-                if (countdownTask != null) countdownTask.cancel();
-                for (PlayerSession session : sessions.values()) {
-                    Player player = Bukkit.getPlayer(session.uuid());
-                    if (player != null) session.snapshot().restore(player);
-                    else pendingRestore.put(session.uuid(), session.snapshot());
-                }
+        if (countdownTask != null) {
+            countdownTask.cancel();
+            countdownTask = null;
+        }
+        for (PlayerSession session : new ArrayList<>(sessions.values())) {
+            Player player = Bukkit.getPlayer(session.uuid());
+            if (player != null) {
+                plugin.avatars().clear(player);
+                session.snapshot().restore(player);
+            } else {
+                pendingRestore.put(session.uuid(), session.snapshot());
+            }
+        }
+        sessions.clear();
+        plugin.incidents().stop();
+        plugin.avatars().clearAll();
+        plugin.hud().end();
+        phase = RoundPhase.WAITING;
+    }
+
+        }
                 sessions.clear();
                 plugin.incidents().stop();
                 plugin.hud().end();
