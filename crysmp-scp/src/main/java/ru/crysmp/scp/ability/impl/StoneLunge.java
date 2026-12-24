@@ -26,7 +26,7 @@ public final class StoneLunge extends AbstractAbility {
             player.teleport(behind);
         }
         if (player.getLocation().distanceSquared(target.getLocation()) <= 3.2 * 3.2) {
-            target.damage(target.getHealth() + 1.0, player);
+            target.damage(1000.0, player);
         } else {
             target.damage(13.0, player);
         }
