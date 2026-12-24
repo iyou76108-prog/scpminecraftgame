@@ -37,6 +37,8 @@ public final class CuratedAbility implements Ability {
     @Override public long defaultCooldownTicks(){return cooldown;}
     @Override public double range(){return range;}
     @Override public AbilityType type(){return type;}
+    @Override public String animationId(){return id;}
+    @Override public String soundId(){return switch(id){case "time_stop"->"BLOCK_BEACON_DEACTIVATE";case "light_beam","divine_judgement"->"BLOCK_BEACON_POWER_SELECT";case "rage_scream"->"ENTITY_WARDEN_SONIC_BOOM";case "divine_flight","divine_immortality","rewrite_story"->"ITEM_TOTEM_USE";default->"ENTITY_PLAYER_ATTACK_SWEEP";};}
 
     public static List<Ability> additionalAbilities(){return List.of(
         a("stone_crush","Каменный сокрушитель","Каменный удар наносит высокий урон ближайшей цели.",18,18,12),
