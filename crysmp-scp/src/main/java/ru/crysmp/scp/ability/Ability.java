@@ -6,5 +6,9 @@ public interface Ability {
     String description();
     double energyCost();
     long defaultCooldownTicks();
+    AbilityType type();
+    double range();
+    String animationId();
+    String soundId();
     boolean execute(AbilityContext context);
 }
