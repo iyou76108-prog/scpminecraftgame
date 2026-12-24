@@ -28,6 +28,7 @@ public final class RoundManager {
     private final SCPBreachPlugin plugin;
     private final Map<UUID, PlayerSession> sessions = new HashMap<>();
     private final Map<UUID, PlayerSnapshot> pendingRestore = new HashMap<>();
+    private final Map<UUID, Long> noiseTimes = new HashMap<>();
     private final Random random = new Random();
     private RoundPhase phase = RoundPhase.WAITING;
     private BukkitTask countdownTask;
@@ -265,6 +266,25 @@ public final class RoundManager {
                         player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 40, 1, false, false, false));
                     }
                 }
+                case SCP_939 -> {
+                    long now = System.currentTimeMillis();
+                    Player heard = noiseTimes.entrySet().stream()
+                            .filter(entry -> now - entry.getValue() <= 2500L)
+                            .map(entry -> Bukkit.getPlayer(entry.getKey()))
+                            .filter(candidate -> candidate != null && isEnemy(player, candidate))
+                            .filter(candidate -> candidate.getWorld().equals(player.getWorld()))
+                            .filter(candidate -> candidate.getLocation().distanceSquared(player.getLocation()) <= 22 * 22)
+                            .min(java.util.Comparator.comparingDouble(candidate ->
+                                    candidate.getLocation().distanceSquared(player.getLocation())))
+                            .orElse(null);
+                    long nextPing = session.cooldowns().getOrDefault("sound_ping", 0L);
+                    if (heard != null && now >= nextPing) {
+                        double distance = Math.sqrt(heard.getLocation().distanceSquared(player.getLocation()));
+                        player.playSound(heard.getLocation(), org.bukkit.Sound.ENTITY_WARDEN_SNIFF, 0.65f, 0.85f);
+                        player.sendMessage("§cSCP-939 слышит движение поблизости: примерно " + Math.round(distance) + " блоков.");
+                        session.cooldowns().put("sound_ping", now + 3000L);
+                    }
+                }
                 case SCP_999 -> {
                     for (Player ally : player.getWorld().getPlayers()) {
                         if (isAlly(player, ally) && ally.getLocation().distanceSquared(player.getLocation()) <= 7 * 7) {
@@ -357,6 +377,12 @@ public final class RoundManager {
         PlayerSession a = sessions.get(first.getUniqueId());
         PlayerSession b = sessions.get(second.getUniqueId());
         return a != null && b != null && a.alive() && b.alive() && a.faction() != b.faction();
+    }
+
+    public void recordNoise(Player player) {
+        if (!isActive()) return;
+        PlayerSession session = sessions.get(player.getUniqueId());
+        if (session != null && session.alive()) noiseTimes.put(player.getUniqueId(), System.currentTimeMillis());
     }
 
     public double recordDamage(Player player, String cause) {
@@ -593,6 +619,7 @@ public final class RoundManager {
             }
         }
         sessions.clear();
+        noiseTimes.clear();
         plugin.hud().end();
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (phase == RoundPhase.ENDING) setPhase(RoundPhase.WAITING);
@@ -614,6 +641,7 @@ public final class RoundManager {
             }
         }
         sessions.clear();
+        noiseTimes.clear();
         plugin.incidents().stop();
         plugin.avatars().clearAll();
         plugin.hud().end();
